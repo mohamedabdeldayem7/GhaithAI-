@@ -208,6 +208,9 @@ namespace GhaithAI.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -364,6 +367,9 @@ namespace GhaithAI.API.Migrations
 
                     b.Property<string>("EmotionTags")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("LoggedAt")
                         .HasColumnType("datetime2");
