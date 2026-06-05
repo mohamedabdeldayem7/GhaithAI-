@@ -670,6 +670,41 @@ namespace GhaithAI.GaithAI.Infrastructure.Presistance.Migrations
                     b.ToTable("WeeklyInsightReports");
                 });
 
+            modelBuilder.Entity("GhaithAI.GaithAI.Domain.Entities.ExerciseTip", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("SelfHelpContentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SelfHelpContentId");
+
+                    b.ToTable("ExerciseTips");
+                });
+
             modelBuilder.Entity("GhaithAI.GaithAI.Domain.Entities.UserAssessment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -970,6 +1005,17 @@ namespace GhaithAI.GaithAI.Infrastructure.Presistance.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("GhaithAI.GaithAI.Domain.Entities.ExerciseTip", b =>
+                {
+                    b.HasOne("GhaithAI.API.Models.SelfHelpContent", "SelfHelpContent")
+                        .WithMany("ExerciseTips")
+                        .HasForeignKey("SelfHelpContentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SelfHelpContent");
+                });
+
             modelBuilder.Entity("GhaithAI.GaithAI.Domain.Entities.UserAssessment", b =>
                 {
                     b.HasOne("GhaithAI.API.Models.ApplicationUser", "User")
@@ -1071,6 +1117,8 @@ namespace GhaithAI.GaithAI.Infrastructure.Presistance.Migrations
 
             modelBuilder.Entity("GhaithAI.API.Models.SelfHelpContent", b =>
                 {
+                    b.Navigation("ExerciseTips");
+
                     b.Navigation("UserActivities");
                 });
 #pragma warning restore 612, 618
