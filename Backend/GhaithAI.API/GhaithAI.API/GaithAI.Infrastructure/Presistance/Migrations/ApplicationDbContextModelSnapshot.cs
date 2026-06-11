@@ -73,6 +73,9 @@ namespace GhaithAI.GaithAI.Infrastructure.Presistance.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int>("Gender")
+                        .HasColumnType("int");
+
                     b.Property<string>("GoogleId")
                         .HasColumnType("nvarchar(max)");
 
