@@ -1,9 +1,10 @@
+
 ﻿namespace GhaithAI.GaithAI.Domain.Enums
 {
-    public enum SessionStatus
+    public enum ClinicalSessionStatus
     {
-        Pending = 0,
-        Active = 1,
+        Scheduled = 0,
+        InProgress = 1,
         Completed = 2,
         Cancelled = 3
     }
