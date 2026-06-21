@@ -1075,6 +1075,9 @@ namespace GhaithAI.Migrations
                         .HasColumnType("nvarchar(30)")
                         .HasDefaultValue("InProgress");
 
+                    b.Property<int?>("TranscriptionStatus")
+                        .HasColumnType("int");
+
                     b.Property<string>("VideoRoomId")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
