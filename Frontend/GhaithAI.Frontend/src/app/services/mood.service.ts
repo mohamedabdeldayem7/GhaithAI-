@@ -23,7 +23,7 @@ export interface UpdateMoodRequest {
   providedIn: 'root'
 })
 export class MoodService {
-  private apiUrl = 'https://localhost:53898/api/Mood';
+  private apiUrl = 'https://0c2d-197-59-191-24.ngrok-free.app/api/Mood';
 
   constructor(private http: HttpClient) {}
 

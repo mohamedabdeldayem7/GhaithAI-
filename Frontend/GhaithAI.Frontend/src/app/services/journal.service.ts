@@ -78,7 +78,7 @@ export interface UpdateJournalRequest {
 })
 export class JournalService {
 
-  private readonly baseUrl = 'https://localhost:53898/api/Journal';
+  private readonly baseUrl = 'https://0c2d-197-59-191-24.ngrok-free.app/api/Journal';
 
   constructor(
     private http: HttpClient,

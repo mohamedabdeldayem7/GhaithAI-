@@ -6,7 +6,7 @@ import { DoctorPatientsDashboardDto } from '../../interface/doctor-patient.model
   providedIn: 'root',
 })
 export class DoctorPatient {
-  private baseUrl = 'https://localhost:53898/api/DoctorDashboardPatiant';
+  private baseUrl = 'https://0c2d-197-59-191-24.ngrok-free.app/api/DoctorDashboardPatiant';
 
   constructor(private http: HttpClient) { }
 

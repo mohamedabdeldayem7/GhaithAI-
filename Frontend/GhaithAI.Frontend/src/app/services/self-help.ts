@@ -17,7 +17,7 @@ export interface GhaithExercise {
 })
 export class SelfHelp {
 
-  private apiUrl = 'https://localhost:53898/api/SelfHelp';
+  private apiUrl = 'https://0c2d-197-59-191-24.ngrok-free.app/api/SelfHelp';
 
   constructor(private http: HttpClient) { }
 

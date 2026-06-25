@@ -146,7 +146,7 @@ builder.Services.AddCors(options =>
         policy.AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials()
-              .WithOrigins("http://localhost:4200");
+              .SetIsOriginAllowed(origin => true); // يسمح بالربط من أي دومين (بما فيها ngrok و localhost)
     });
 });
 

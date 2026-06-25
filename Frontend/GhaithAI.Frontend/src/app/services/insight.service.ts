@@ -112,7 +112,7 @@ function resolveDisplayName(): string {
 export class InsightService {
 
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'https://localhost:53898/api';
+  private readonly baseUrl = 'https://0c2d-197-59-191-24.ngrok-free.app/api';
 
   getDashboard(): Observable<DashboardViewModel> {
     return this.http
