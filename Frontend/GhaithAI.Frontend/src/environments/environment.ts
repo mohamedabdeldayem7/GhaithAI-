@@ -2,7 +2,7 @@
 
 export const environment = {
   production: false,
-  apiUrl: 'https://0c2d-197-59-191-24.ngrok-free.app/api',
-  signalRUrl: 'https://0c2d-197-59-191-24.ngrok-free.app/hubs/chat',
+  apiUrl: 'https://cdc3-197-59-191-24.ngrok-free.app/api',
+  signalRUrl: 'https://cdc3-197-59-191-24.ngrok-free.app/hubs/chat',
   jwtKey: 'token' // Used by the original auth service
 };

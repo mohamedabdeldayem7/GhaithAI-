@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { environment } from '../../../../enviroments/enviroment';
+import { environment } from '../../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { AdminSelfHelpDetailsDto, AdminSelfHelpGetAllDto, AdminSelfHelpSaveDto, AdminSelfHelpUpdateDto } from '../interfaces/self-help.interface';
 import { Observable } from 'rxjs';
