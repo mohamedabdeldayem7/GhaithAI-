@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -54,26 +54,25 @@ export interface AddNoteResponse {
 
 @Injectable({ providedIn: 'root' })
 export class ClinicalSessionService {
-
   private readonly baseUrl = `${environment.apiUrl}/sessions`;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   startSession(bookingId: string): Observable<StartSessionResponse> {
-    return this.http.post<StartSessionResponse>(
-      `${this.baseUrl}/start`,
-      {
-        bookingId,
-        sessionType: 'Voice',
-        provider: '',
-        chiefComplaint: '',
-        videoRoomId: '',
-        videoRoomUrl: ''
-      },
-      { observe: 'response' }
-    ).pipe(
-      map(res => res.body as StartSessionResponse)
-    );
+    return this.http
+      .post<StartSessionResponse>(
+        `${this.baseUrl}/start`,
+        {
+          bookingId,
+          sessionType: 'Voice',
+          provider: '',
+          chiefComplaint: '',
+          videoRoomId: '',
+          videoRoomUrl: '',
+        },
+        { observe: 'response' },
+      )
+      .pipe(map((res) => res.body as StartSessionResponse));
   }
 
   // GET /api/sessions/{sessionId}
@@ -87,9 +86,7 @@ export class ClinicalSessionService {
   // Looks up the clinical session created by the doctor for a given booking.
   // The patient uses this to discover their sessionId from their bookingId.
   getSessionByBookingId(bookingId: string): Observable<SessionResponse | null> {
-    return this.http.get<SessionResponse | null>(
-      `${this.baseUrl}/by-booking/${bookingId}`
-    );
+    return this.http.get<SessionResponse | null>(`${this.baseUrl}/by-booking/${bookingId}`);
   }
 
   // GET /api/sessions/my
@@ -99,14 +96,19 @@ export class ClinicalSessionService {
     return this.http.get<SessionResponse[]>(`${this.baseUrl}/my`);
   }
 
+  // GET /api/sessions/doctor
+  // Returns clinical sessions owned by the current authenticated clinician.
+  getDoctorSessions(status?: string, date?: string): Observable<SessionResponse[]> {
+    let params = new HttpParams();
+    if (status) params = params.set('status', status);
+    if (date) params = params.set('date', date);
+    return this.http.get<SessionResponse[]>(`${this.baseUrl}/doctor`, { params });
+  }
+
   endSession(sessionId: string): Observable<EndSessionResponse> {
-    return this.http.put<EndSessionResponse>(
-      `${this.baseUrl}/${sessionId}/end`,
-      {},
-      { observe: 'response' }
-    ).pipe(
-      map(res => res.body as EndSessionResponse)
-    );
+    return this.http
+      .put<EndSessionResponse>(`${this.baseUrl}/${sessionId}/end`, {}, { observe: 'response' })
+      .pipe(map((res) => res.body as EndSessionResponse));
   }
 
   // GET /api/sessions/{sessionId}/notes
@@ -115,18 +117,21 @@ export class ClinicalSessionService {
   }
 
   // POST /api/sessions/{sessionId}/notes
-  addNote(sessionId: string, content: string, noteType: string = 'Quick'): Observable<AddNoteResponse> {
-    return this.http.post<AddNoteResponse>(
-      `${this.baseUrl}/${sessionId}/notes`,
-      { content, noteType }
-    );
+  addNote(
+    sessionId: string,
+    content: string,
+    noteType: string = 'Quick',
+  ): Observable<AddNoteResponse> {
+    return this.http.post<AddNoteResponse>(`${this.baseUrl}/${sessionId}/notes`, {
+      content,
+      noteType,
+    });
   }
 
   // PUT /api/sessions/{sessionId}/notes/{noteId}
   updateNote(sessionId: string, noteId: string, content: string): Observable<{ message: string }> {
-    return this.http.put<{ message: string }>(
-      `${this.baseUrl}/${sessionId}/notes/${noteId}`,
-      { content }
-    );
+    return this.http.put<{ message: string }>(`${this.baseUrl}/${sessionId}/notes/${noteId}`, {
+      content,
+    });
   }
 }
