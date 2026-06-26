@@ -12,17 +12,17 @@ HttpInterceptorFn =
       'token'
     );
 
-  if(token){
+  let headers: { [header: string]: string } = {
+    'ngrok-skip-browser-warning': 'any'
+  };
 
-    req =
-      req.clone({
-
-        setHeaders:{
-          Authorization:
-          `Bearer ${token}`
-        }
-      });
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
   }
+
+  req = req.clone({
+    setHeaders: headers
+  });
 
   return next(req);
 };
