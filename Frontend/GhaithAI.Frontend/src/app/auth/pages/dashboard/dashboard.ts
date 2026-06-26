@@ -1,6 +1,13 @@
 import {
-  Component, OnInit, AfterViewInit, OnDestroy,
-  ElementRef, ViewChild, inject, ChangeDetectorRef, NgZone
+  Component,
+  OnInit,
+  AfterViewInit,
+  OnDestroy,
+  ElementRef,
+  ViewChild,
+  inject,
+  ChangeDetectorRef,
+  NgZone,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router, ActivatedRoute } from '@angular/router';
@@ -13,26 +20,39 @@ import { AuthService } from '../../../services/auth';
 import {
   InsightService,
   DashboardViewModel,
-  DailyMoodDTO
+  DailyMoodDTO,
 } from '../../../services/insight.service';
 import { DashboardRefreshService } from '../../../services/dashboard-refresh.service';
-
-import { ProfessionalsComponent } from "../professionals/professionals";
+import { PatientSessionRoomComponent } from '../../../auth/patient-session-room.component/patient-session-room.component';
 import { NotificationBellComponent } from '../../../shared/notification-bell/notification-bell';
 
+import { ProfessionalsComponent } from '../professionals/professionals';
+
 interface QuickAction {
-  name: string; desc: string; page: string; colorClass: string; icon: string;
+  name: string;
+  desc: string;
+  page: string;
+  colorClass: string;
+  icon: string;
 }
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, SelfHelpComponent, MoodTrackerComponent, JournalComponent, ProfessionalsComponent, NotificationBellComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    SelfHelpComponent,
+    MoodTrackerComponent,
+    JournalComponent,
+    ProfessionalsComponent,
+    PatientSessionRoomComponent,
+    NotificationBellComponent,
+  ],
   templateUrl: './dashboard.html',
-  styleUrls: ['./dashboard.css']
+  styleUrls: ['./dashboard.css'],
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
-
   @ViewChild('moodChart') moodChartRef!: ElementRef<HTMLCanvasElement>;
 
   private readonly router = inject(Router);
@@ -46,6 +66,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // ── state ────────────────────────────────────────────────────────
   activePage = 'home';
+  /** sessionId forwarded to <app-patient-session-room> when page === 'session' */
+  activeSessionId = '';
   selectedMood: string | null = null;
   isLoading = true;
   hasError = false;
@@ -55,7 +77,14 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
    *  A new object reference on every call guarantees ngOnChanges fires. */
   moodOpenConfig: { date: string; moodKey: string | null } | null = null;
   /** Tooltip for chart hover */
-  chartTooltip: { x: number; y: number; label: string; emoji: string; moodLabel: string; moodColor: string } | null = null;
+  chartTooltip: {
+    x: number;
+    y: number;
+    label: string;
+    emoji: string;
+    moodLabel: string;
+    moodColor: string;
+  } | null = null;
 
   // ── computed getters ─────────────────────────────────────────────
   get greeting(): string {
@@ -71,13 +100,18 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get todayLabel(): string {
-    return this.vm?.todayLabel ?? new Date().toLocaleDateString('en-US', {
-      weekday: 'long', month: 'long', day: 'numeric'
-    });
+    return (
+      this.vm?.todayLabel ??
+      new Date().toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+      })
+    );
   }
 
   get insights(): string[] {
-    return this.vm?.personalInsights.map(i => i.text) ?? [];
+    return this.vm?.personalInsights.map((i) => i.text) ?? [];
   }
 
   // ── static UI config ─────────────────────────────────────────────
@@ -90,16 +124,42 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   ];
 
   quickActions: QuickAction[] = [
-    { name: 'Talk to AI', desc: 'Have a supportive conversation', page: 'chat', colorClass: 'teal', icon: 'chat' },
-    { name: 'Breathing Exercise', desc: 'Practical self-help techniques', page: 'breathing', colorClass: 'green', icon: 'breath' },
-    { name: 'Journal Entry', desc: 'Write your thoughts', page: 'journal', colorClass: 'amber', icon: 'journal' },
-    { name: 'Learn Something', desc: 'Explore psychoeducation', page: 'learn', colorClass: 'purple', icon: 'learn' },
+    {
+      name: 'Talk to AI',
+      desc: 'Have a supportive conversation',
+      page: 'chat',
+      colorClass: 'teal',
+      icon: 'chat',
+    },
+    {
+      name: 'Breathing Exercise',
+      desc: 'Practical self-help techniques',
+      page: 'breathing',
+      colorClass: 'green',
+      icon: 'breath',
+    },
+    {
+      name: 'Journal Entry',
+      desc: 'Write your thoughts',
+      page: 'journal',
+      colorClass: 'amber',
+      icon: 'journal',
+    },
+    {
+      name: 'Learn Something',
+      desc: 'Explore psychoeducation',
+      page: 'learn',
+      colorClass: 'purple',
+      icon: 'learn',
+    },
   ];
 
   // ── lifecycle ─────────────────────────────────────────────────────
   ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.subscribe((params) => {
       if (params['page']) this.activePage = params['page'];
+      // Restore sessionId when navigating back via browser history
+      if (params['sessionId']) this.activeSessionId = params['sessionId'];
     });
 
     // Initial load
@@ -107,15 +167,15 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // ✅ Listen for mood/journal saves — reload dashboard automatically
     // even if the user stays on the mood page without navigating home
-    this.refreshService.refresh$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        // Small delay so the backend has committed the new record
-        setTimeout(() => this.loadDashboard(), 300);
-      });
+    this.refreshService.refresh$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      // Small delay so the backend has committed the new record
+      setTimeout(() => this.loadDashboard(), 300);
+    });
   }
 
-  ngAfterViewInit(): void { /* chart drawn inside loadDashboard */ }
+  ngAfterViewInit(): void {
+    /* chart drawn inside loadDashboard */
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -128,7 +188,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.hasError = false;
 
     this.insightService.getDashboard().subscribe({
-      next: data => {
+      next: (data) => {
         this.vm = data;
         this.isLoading = false;
         this.cdr.detectChanges();
@@ -137,36 +197,57 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       error: () => {
         this.isLoading = false;
         this.hasError = true;
-      }
+      },
     });
   }
 
   // ── navigation ───────────────────────────────────────────────────
-  navigate(page: string): void {
+  navigate(page: string, sessionId?: string): void {
     if (page === 'chat') {
-      this.router.navigate(['/support/chat']); return;
+      this.router.navigate(['/support/chat']);
+      return;
     }
     if (page === 'crisis') {
-      this.router.navigate(['/support/crisis']); return;
+      this.router.navigate(['/support/crisis']);
+      return;
     }
 
     const previousPage = this.activePage;
     this.activePage = page;
+
+    // When opening the session page, store the sessionId so the component can use it
+    if (page === 'session' && sessionId) {
+      this.activeSessionId = sessionId;
+    }
 
     // Also reload when user explicitly navigates back to home
     if (page === 'home' && previousPage !== 'home') {
       this.loadDashboard();
     }
 
+    const queryParams: Record<string, string> = { page };
+    if (page === 'session' && this.activeSessionId) {
+      queryParams['sessionId'] = this.activeSessionId;
+    }
+
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { page },
-      queryParamsHandling: 'merge'
+      queryParams,
+      queryParamsHandling: 'merge',
     });
   }
 
-  selectMood(key: string): void { this.selectedMood = key; }
-  isActive(page: string): boolean { return this.activePage === page; }
+  /** Called from the "My Appointment" nav item — opens the session panel. */
+  openSession(): void {
+    this.navigate('session');
+  }
+
+  selectMood(key: string): void {
+    this.selectedMood = key;
+  }
+  isActive(page: string): boolean {
+    return this.activePage === page;
+  }
 
   navigateToMoodLog(dateStr: string | null = null, moodKey: string | null = null): void {
     // Remove chart listeners before navigating — prevents stale canvas exceptions
@@ -204,9 +285,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!ctx) return;
 
     const moods: DailyMoodDTO[] = this.vm.weeklySummary.dailyMoods;
-    const days = moods.map(m => m.dayLabel);
-    const scores = moods.map(m => m.moodScore ?? 0);
-    const hasData = moods.map(m => m.moodScore !== null);
+    const days = moods.map((m) => m.dayLabel);
+    const scores = moods.map((m) => m.moodScore ?? 0);
+    const hasData = moods.map((m) => m.moodScore !== null);
 
     const W = canvas.parentElement?.clientWidth ?? 400;
     const H = 160;
@@ -254,11 +335,17 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.beginPath();
       ctx.arc(xOf(i), yOf(v), 4.5, 0, Math.PI * 2);
       if (hasData[i]) {
-        ctx.fillStyle = '#0B8FAC'; ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#0B8FAC';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
       } else {
-        ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.strokeStyle = '#CBD5E0'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+        ctx.strokeStyle = '#CBD5E0';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
       }
     });
 
@@ -284,9 +371,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     const hoverHandler = (e: MouseEvent) => {
       this.ngZone.run(() => {
         const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;   // canvas px per CSS px
+        const scaleX = canvas.width / rect.width; // canvas px per CSS px
         const scaleY = canvas.height / rect.height;
-        const mx = (e.clientX - rect.left) * scaleX;  // now in canvas pixels
+        const mx = (e.clientX - rect.left) * scaleX; // now in canvas pixels
         const my = (e.clientY - rect.top) * scaleY;
 
         let found = false;
@@ -362,5 +449,4 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.authService.logout();
     this.router.navigate(['/login']);
   }
-
 }
