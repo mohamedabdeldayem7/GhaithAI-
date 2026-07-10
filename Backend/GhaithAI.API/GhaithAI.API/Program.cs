@@ -1,21 +1,19 @@
+using GhaithAI.API.BackgroundJobs;
 using GhaithAI.API.Configurations;
 using GhaithAI.API.Extensions;
 using GhaithAI.API.GaithAI.API.Configurations;
 using GhaithAI.API.GaithAI.API.Hubs;
 using GhaithAI.API.GaithAI.Application.Helpers;
-using GhaithAI.API.GaithAI.Application.Services.Class;
 using GhaithAI.API.Interfaces.InterfaceService;
 using GhaithAI.API.Seeders;
 using GhaithAI.API.Services;
+using GhaithAI.API.SignalR;
 using GhaithAI.GaithAI.Domain.Interfaces.InterfaceService;
 using GhaithAI.GaithAI.Infrastructure.Seeders;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using GhaithAI.API.BackgroundJobs;
-using GhaithAI.API.SignalR;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -117,14 +115,20 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
     {
+        var frontendUrl = builder.Configuration["FrontendUrl"]?.TrimEnd('/')
+            ?? "http://localhost:4200";
+
         policy.AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials()
-              .WithOrigins("http://localhost:4200");
+              .WithOrigins(frontendUrl);
     });
 });
 
 var app = builder.Build();
+
+// Ensure routing is enabled before CORS, auth, and endpoints so CORS middleware runs for preflight requests.
+app.UseRouting();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

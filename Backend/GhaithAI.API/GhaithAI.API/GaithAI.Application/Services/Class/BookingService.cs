@@ -69,7 +69,6 @@ namespace GhaithAI.GaithAI.Application.Services.Class
         {
             var doctorId = await GetDoctorIdByUserIdAsync(userId);
             var doctorProfile = await _unitOfWork.DoctorProfile.GetByIdAsync(doctorId);
-
             bool isSlotBusy = await _unitOfWork.Booking.GetAllQueryableNoTracking()
                 .AnyAsync(b => b.DoctorId == doctorId &&
                                b.SlotTime == dto.SlotTime &&
@@ -132,15 +131,12 @@ namespace GhaithAI.GaithAI.Application.Services.Class
             }
 
             // Notification for Doctor
-            if (doctorProfile != null)
-            {
-                await _notificationService.SendAsync(
-                    doctorProfile.UserId,
-                    GhaithAI.GaithAI.Domain.Enums.NotificationType.NewBooking,
-                    "New Booking Scheduled",
-                    $"A new booking has been scheduled for {dto.BookingDate.ToShortDateString()} at {dto.SlotTime}.",
-                    booking.Id);
-            }
+            await _notificationService.SendAsync(
+                doctorProfile.UserId,
+                GhaithAI.GaithAI.Domain.Enums.NotificationType.NewBooking,
+                "New Booking Scheduled",
+                $"A new booking has been scheduled for {dto.BookingDate.ToShortDateString()} at {dto.SlotTime}.",
+                booking.Id);
 
             return booking.Id;
         }
@@ -173,7 +169,7 @@ namespace GhaithAI.GaithAI.Application.Services.Class
                                b.Status != BookingStatus.Cancelled);
 
             if (slotTaken)
-                throw new ConflictException("This slot is already booked.");
+                throw new InvalidOperationException("This slot is already booked.");
 
             var userHasConflict = await _unitOfWork.Booking.GetAllQueryableNoTracking()
                 .AnyAsync(b => b.PatientId == userId &&
@@ -182,7 +178,7 @@ namespace GhaithAI.GaithAI.Application.Services.Class
                                b.Status != BookingStatus.Cancelled);
 
             if (userHasConflict)
-                throw new ConflictException("You already have a booking at this time.");
+                throw new InvalidOperationException("You already have a booking at this time.");
 
             var booking = new Booking
             {

@@ -35,8 +35,19 @@ namespace GhaithAI.GaithAI.API.Controllers
         [HttpGet("by-booking/{bookingId:guid}")]
         public async Task<IActionResult> GetSessionByBookingId([FromRoute] Guid bookingId)
         {
-            var session = await _sessionService.GetSessionByBookingIdAsync(bookingId);
-            return Ok(session);
+            try
+            {
+                var session = await _sessionService.GetSessionByBookingIdAsync(bookingId);
+                return Ok(session);
+            }
+            catch (KeyNotFoundException)
+            {
+                return Ok(null);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Internal server error", details = ex.Message });
+            }
         }
 
         [HttpPut("{id:guid}/end")]

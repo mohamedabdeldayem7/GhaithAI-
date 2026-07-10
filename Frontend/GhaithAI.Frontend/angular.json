@@ -68,7 +68,7 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "allowedHosts": ["sanded-botany-entering.ngrok-free.dev"]
+            "allowedHosts": [".ngrok-free.app", ".ngrok-free.dev"]
           },
           "configurations": {
             "production": {
