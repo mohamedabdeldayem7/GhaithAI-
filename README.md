@@ -1,6 +1,6 @@
 ﻿<div align="center">
 
-<img src="Frontend/GhaithAI.Frontend/public/assets/logo/logo1.png" alt="GhaithAI Logo" width="120" />
+<img src="Frontend/GhaithAI.Frontend/public/logo1.png" alt="GhaithAI Logo" width="120" />
 
 # GhaithAI
 
